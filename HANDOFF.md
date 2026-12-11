@@ -64,3 +64,45 @@ Linux Qt offscreen으로 화면 캡처 및 예시 연결/해제, 대상 변경, 
 
 ## 마지막 진행 상황
 사용자가 개발 전에 시나리오 GUI만 요청했고 docs/ui-scenario.png를 제공했습니다. 그 다음 공유 링크가 스크롤 중 흰 화면이 되는 문제 때문에 다른 계정으로 작업을 이어갈 방법을 요청하여 이 인수인계 패키지를 만들었습니다. 다음 단계는 사용자의 GUI 피드백 또는 후속 요구사항을 받아 진행하는 것입니다.
+
+
+
+
+
+
+
+
+
+
+
+
+
+===========
+
+docker run --rm --pull=never --network none --entrypoint /bin/bash offline/petalinux-sdk:2026.1 -ec '
+source /opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux
+echo "SDK 경로: $SDKTARGETSYSROOT"
+echo "컴파일러가 사용하는 경로:"
+$CXX $CXXFLAGS -print-sysroot
+echo "컴파일러가 찾은 파일:"
+for lib in libstdc++.a libm.a libc.a; do
+    $CXX $CXXFLAGS -print-file-name="$lib"
+done
+echo "SDK 안에 실제로 있는 파일:"
+find -H "$SDKTARGETSYSROOT" \( -name libstdc++.a -o -name libm.a -o -name libc.a \) -print
+'
+SDK 경로: /opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+컴파일러가 사용하는 경로:
+/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+컴파일러가 찾은 파일:
+libstdc++.a
+libm.a
+libc.a
+SDK 안에 실제로 있는 파일:
+find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/root’: Permission denied
+find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/var/lib/nfs/statd/sm’: Permission denied
+find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/var/lib/nfs/statd/sm.bak’: Permission denied
+find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/var/lib/sudo’: Permission denied
+find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/etc/credstore’: Permission denied
+find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/etc/sudoers.d’: Permission denied
+find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/etc/credstore.encrypted’: Permission denied
