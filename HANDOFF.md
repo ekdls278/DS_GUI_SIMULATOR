@@ -595,3 +595,20 @@ docker run --rm --pull=never --network none \
       fi
     done
   '
+
+  ====
+  You are about to install the SDK to "/opt/zynqmp-2021.1". Proceed [Y/n]? Y
+Extracting SDK...............................................................................................................................................................................................................................................................done
+Setting it up...done
+SDK has been successfully set up and is ready to be used.
+Each time you wish to use the SDK in a new shell session, you need to source the environment setup script e.g.
+ $ . /opt/zynqmp-2021.1/environment-setup-cortexa72-cortexa53-xilinx-linux
+SDK 경로: /opt/zynqmp-2021.1/sysroots/cortexa72-cortexa53-xilinx-linux
+C++ 컴파일러: aarch64-xilinx-linux-g++  -mcpu=cortex-a72.cortex-a53 -march=armv8-a+crc -fstack-protector-strong  -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/opt/zynqmp-2021.1/sysroots/cortexa72-cortexa53-xilinx-linux
+컴파일 대상: aarch64-xilinx-linux
+dynamic 빌드 성공
+/opt/zynqmp-2021.1/sysroots/x86_64-petalinux-linux/usr/libexec/aarch64-xilinx-linux/gcc/aarch64-xilinx-linux/10.2.0/real-ld: cannot find -lstdc++
+/opt/zynqmp-2021.1/sysroots/x86_64-petalinux-linux/usr/libexec/aarch64-xilinx-linux/gcc/aarch64-xilinx-linux/10.2.0/real-ld: cannot find -lm
+/opt/zynqmp-2021.1/sysroots/x86_64-petalinux-linux/usr/libexec/aarch64-xilinx-linux/gcc/aarch64-xilinx-linux/10.2.0/real-ld: cannot find -lc
+collect2: error: ld returned 1 exit status
+static 빌드 실패
