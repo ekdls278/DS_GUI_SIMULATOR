@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="key" content="__TOKEN__"><title>FW Socket Monitor</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/ui.css"><script defer src="/ui.js"></script></head><body>
+<header><div class="brand"><span class="mark" aria-hidden="true">⇄</span><b>FW Socket Monitor</b></div><div class="system"><span id="online">로컬 모의기</span><button id="quit">프로그램 종료</button></div></header>
+<main>
+<section class="heading"><div><h1>소켓 모니터</h1><p>TCP 연결 상태와 페이로드 처리량</p></div><button id="add" class="primary">＋ 소켓 추가</button></section>
+<div class="dashboard"><section class="traffic panel"><div class="panelhead"><h2>실시간 대역폭</h2><select id="scope" aria-label="대역폭 표시 대상"><option value="0">전체 소켓</option></select></div>
+<div class="meters"><div><label><i class="tx"></i>송신</label><strong id="tx">0.00</strong><small>Mbps</small></div><div><label><i class="rx"></i>수신</label><strong id="rx">0.00</strong><small>Mbps</small></div></div>
+<canvas id="chart" aria-label="최근 60초의 송신과 수신 대역폭"></canvas><div class="axis"><span>60초 전</span><span>현재</span></div></section>
+<section class="panel event"><div class="panelhead"><h2>연결 이벤트</h2><span id="peers">연결 0개</span></div><div id="events"></div></section></div>
+<section class="panel sockets">
+<div class="panelhead"><h2>소켓 <span id="count">0</span></h2><button id="sendSelected" class="primary" disabled>선택 시험 시작</button></div>
+<div class="scroll"><table><thead><tr><th class="pick"><input type="checkbox" id="pickAll" aria-label="송신 가능한 소켓 전체 선택" title="송신 가능한 소켓 전체 선택" disabled></th><th>이름 / 역할</th><th>주소 / 상대 연결</th><th>상태</th><th>목표 Mbps</th><th>송신 / 수신 Mbps</th><th>연결 제어</th></tr></thead><tbody id="sockets"></tbody></table></div></section>
+<section class="panel"><div class="panelhead"><h2>시험 결과</h2><button id="csv" disabled>CSV 저장</button></div><div class="scroll"><table><thead><tr><th>시각 / 소켓</th><th>방향</th><th>크기</th><th>목표 Mbps</th><th>실측 Mbps</th><th>메시지 수</th><th>누락 / 순번 / 손상</th><th>결과</th></tr></thead><tbody id="results"></tbody></table></div></section>
+</main><div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialog"><form id="form"><div class="dhead"><h2 id="dialogTitle">소켓 추가</h2><button type="button" id="cancel" aria-label="닫기">✕</button></div>
+<label>이름<input id="name" required maxlength="36"></label>
+<div class="pair"><label>연결 역할<select id="role"><option value="client">Client · 접속</option><option value="server">Server · 대기</option></select></label><label>데이터 방향<select id="direction"><option value="tx">송신</option><option value="rx">수신</option><option value="both">송신 + 수신</option></select></label></div>
+<div class="pair"><label><span id="addressLabel">상대 IPv4 주소</span><input id="address" required></label><label>TCP 포트<input id="port" type="number" min="1" max="65535" required></label></div>
+<div class="pair"><label>헤더 형식<select id="framing"><option value="fw">Zynq FW</option><option value="full">전체 헤더</option></select></label><label>바이트 순서<select id="endian"><option value="little">Little Endian</option><option value="big">Big Endian</option></select></label></div>
+<p class="hint" id="wirehint"></p>
+<fieldset id="sendFields"><legend>송신 설정</legend><div class="pair"><label>메시지 크기 (바이트)<input type="number" id="size" min="1" max="65504" required></label><label>단계별 시간 (초)<input type="number" id="seconds" min="1" max="86400" required></label></div>
+<label>목표 대역폭 (Mbps)<input id="rates" required placeholder="10, 50, 100"></label>
+<label>반복할 텍스트<input id="pattern" maxlength="4096"></label>
+<label>또는 페이로드 파일<input id="file" type="file"></label><div class="fileinfo"><span class="hint" id="fileHint"></span><button type="button" id="clearFile" hidden>파일 해제</button></div></fieldset>
+<p id="formError" class="error" role="alert"></p><div class="dfoot"><button type="button" id="removeSocket" hidden>소켓 삭제</button><button type="button" id="dismiss">취소</button><button class="primary" type="submit">소켓 저장</button></div>
+</form></dialog>
+</body></html>

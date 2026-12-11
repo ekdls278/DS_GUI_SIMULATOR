@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fw>
+  <ipcConf>
+    <ipcDef id="1" name="FromA" type="INET" transport="TCP" flag="SVR" useFlag="1">
+      <local ip="0.0.0.0" port="19420"/>
+      <!-- PC A address -->
+      <remote ip="192.168.1.10" port="0"/>
+    </ipcDef>
+    <ipcDef id="2" name="ToB" type="INET" transport="TCP" autoSetup="-1" useFlag="1">
+      <local ip="0.0.0.0" port="0"/>
+      <!-- PC B address -->
+      <remote ip="192.168.1.20" port="19421"/>
+    </ipcDef>
+  </ipcConf>
+  <taskConf>
+    <taskDef name="Forward" queueDepth="1024"/>
+  </taskConf>
+  <logconf>
+    <outputDef><output name="Console" type="STDOUT" enable="true"/></outputDef>
+    <groupDef name="Errors" tags="FW" outputs="Console" level="Error"/>
+  </logconf>
+</fw>
