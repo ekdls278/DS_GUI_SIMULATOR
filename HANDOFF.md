@@ -560,3 +560,38 @@ RESULT STATIC_LINK_FAILED | /opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin
 === cppworkspace-cpp-dev:latest ===
 === offline/x86-build:proxmox ===
 
+
+===============
+mkdir -p "$HOME/sdk-zynqmp-2021.1"
+
+docker run --rm --pull=never --network none \
+  --user "$(id -u):$(id -g)" \
+  -v "/home/ligdna/zynqmp-2021.1/xilinx-zynqmp-common-v2021.1/sdk.sh:/tmp/sdk.sh:ro" \
+  -v "$HOME/sdk-zynqmp-2021.1:/opt/zynqmp-2021.1" \
+  --entrypoint /bin/bash offline/petalinux-sdk:2026.1 -ec '
+    bash /tmp/sdk.sh -y -d /opt/zynqmp-2021.1
+    export PATH=/usr/local/bin:/usr/bin:/bin
+    unset CC CXX CFLAGS CXXFLAGS LDFLAGS LD_LIBRARY_PATH SDKTARGETSYSROOT
+    set -- /opt/zynqmp-2021.1/environment-setup-*
+    if [[ $# != 1 || ! -f "$1" ]]; then
+      echo "SDK 설정 파일 확인 필요"; ls -1 /opt/zynqmp-2021.1; exit 1
+    fi
+    source "$1"
+    echo "SDK 경로: $SDKTARGETSYSROOT"
+    echo "C++ 컴파일러: $CXX"
+    if [[ -z $CXX ]] || ! target=$($CXX -dumpmachine); then
+      echo "2021.1 SDK에서 C++ 컴파일러를 실행할 수 없음"; exit 1
+    fi
+    echo "컴파일 대상: $target"
+    [[ $target == aarch64*-linux* ]] || exit 1
+    printf "%s\n" "#include <iostream>" "int main() { std::cout << 42; }" > /tmp/check.cpp
+    for mode in dynamic static; do
+      flags=()
+      [[ $mode == static ]] && flags=(-static)
+      if $CXX $CXXFLAGS -std=c++17 /tmp/check.cpp $LDFLAGS "${flags[@]}" -o /tmp/check.elf; then
+        echo "$mode 빌드 성공"
+      else
+        echo "$mode 빌드 실패"
+      fi
+    done
+  '
