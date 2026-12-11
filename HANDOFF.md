@@ -538,5 +538,25 @@ collect2: error: ld returned 1 exit status
   GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 5.15.0
 Required symbol versions: CXXABI_1.3 CXXABI_1.3.9 GLIBCXX_3.4 GLIBCXX_3.4.9 GLIBCXX_3.4.11 GLIBCXX_3.4.22 GLIBCXX_3.4.32 GLIBC_2.17 GLIBC_2.34
   
+===
 
+=== offline/petalinux-sdk:2026.1 ===
+RESULT STATIC_LINK_FAILED | /opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux
+/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lstdc++: No such file or directory
+/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lm: No such file or directory
+/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lc: No such file or directory
+RESULT STATIC_LINK_FAILED | /opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux-musl/aarch64-amd-linux-musl-g++
+RESULT STATIC_LINK_FAILED | /opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+=== offline/edf-sdk:26.06 ===
+RESULT STATIC_LINK_FAILED | /opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux
+/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lstdc++: No such file or directory
+/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lm: No such file or directory
+/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lc: No such file or directory
+RESULT STATIC_LINK_FAILED | /opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux-musl/aarch64-amd-linux-musl-g++
+RESULT STATIC_LINK_FAILED | /opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+=== offline/petalinux-tools:2026.1 ===
+=== offline/petalinux-tools:2026.1-vm ===
+=== offline/edf-tools:26.06 ===
+=== cppworkspace-cpp-dev:latest ===
+=== offline/x86-build:proxmox ===
 
