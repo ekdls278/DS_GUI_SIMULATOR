@@ -106,3 +106,10 @@ find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/var/lib/sudo’: Pe
 find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/etc/credstore’: Permission denied
 find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/etc/sudoers.d’: Permission denied
 find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/etc/credstore.encrypted’: Permission denied
+
+
+
+
+===
+docker run --rm --pull=never --network none --entrypoint /bin/sh offline/petalinux-sdk:2026.1 -c 'find /opt/amd-sdk -name "environment-setup-*" -o -name "ld-musl-aarch64.so.1" -o -name "libc.a" -o -name "libm.a" -o -name "libstdc++.a" 2>/dev/null'
+
