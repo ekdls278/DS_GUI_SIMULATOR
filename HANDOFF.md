@@ -113,3 +113,204 @@ find: ‘/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/etc/credstore.encry
 ===
 docker run --rm --pull=never --network none --entrypoint /bin/sh offline/petalinux-sdk:2026.1 -c 'find /opt/amd-sdk -name "environment-setup-*" -o -name "ld-musl-aarch64.so.1" -o -name "libc.a" -o -name "libm.a" -o -name "libstdc++.a" 2>/dev/null'
 
+
+
+====
+
+#!/usr/bin/env bash
+# Run on the VMware Linux host with Bash. Requires no package installation.
+export LC_ALL=C
+
+elf_info() {
+    local elf=$1 reader=$2
+    command -v file >/dev/null && file -L "$elf"
+    "$reader" -hW "$elf" | grep -E 'Class:|Machine:|Type:'
+    "$reader" -lW "$elf" | grep -E 'INTERP|Requesting program interpreter'
+    "$reader" -dW "$elf" | grep '(NEEDED)'
+    "$reader" -nW "$elf" | grep -E 'OS: Linux|ABI:'
+    "$reader" -VW "$elf" | grep -oE '(GLIBCXX|GLIBC|CXXABI)_[0-9.]+' | sort -Vu | xargs -r echo 'Required symbol versions:'
+    return 0
+}
+
+# Each environment is tested in its own shell and uses only its own flags.
+probe_compiler() (
+    local label=$1 kind=$2 target reader archive path mode elf header segments dynamic var
+    local -a compiler cxxflags ldflags
+    if [[ $kind == setup ]]; then
+        if ! source "$label"; then
+            echo "RESULT SETUP_FAILED | $label"
+            return
+        fi
+    else
+        CXX=$label
+        unset CXXFLAGS LDFLAGS SDKTARGETSYSROOT
+    fi
+    read -ra compiler <<< "${CXX:-}"
+    [[ $kind == direct ]] && compiler=("$label")
+    if [[ -n ${3:-} ]]; then
+        compiler+=("--sysroot=$3")
+        label="$label --sysroot=$3"
+    fi
+    read -ra cxxflags <<< "${CXXFLAGS:-}"
+    read -ra ldflags <<< "${LDFLAGS:-}"
+    if (( ${#compiler[@]} == 0 )); then echo "RESULT MISSING_CXX | $label"; return; fi
+    if ! target=$("${compiler[@]}" -dumpmachine); then echo "RESULT DRIVER_FAILED | $label"; return; fi
+    printf '\nToolchain: %s -> %s\n' "$label" "$target"
+    case "$target" in aarch64*-linux*) ;; *) echo 'Skipped: target is outside AArch64 Linux'; return ;; esac
+
+    if [[ $kind == setup ]]; then
+        for var in CC CXX SDKTARGETSYSROOT CFLAGS CXXFLAGS LDFLAGS PATH; do
+            printf '  %s=%s\n' "$var" "${!var}"
+        done
+    fi
+    "${compiler[@]}" --version | head -n 1
+    printf '  compiler sysroot: '; "${compiler[@]}" "${cxxflags[@]}" -print-sysroot
+    for archive in libstdc++.a libm.a libc.a libgcc_eh.a crt1.o; do
+        path=$("${compiler[@]}" "${cxxflags[@]}" -print-file-name="$archive")
+        if [[ $path != "$archive" && -f $path ]]; then
+            printf '  %s -> %s\n' "$archive" "$path"
+        else
+            printf '  %s -> unresolved (%s)\n' "$archive" "$path"
+        fi
+    done
+    reader=$(command -v readelf || command -v "${target}-readelf")
+    if [[ -z $reader ]]; then reader=$("${compiler[@]}" -print-prog-name=readelf); fi
+    for mode in static dynamic; do
+        local -a link=()
+        [[ $mode == static ]] && link=(-static)
+        elf="$probe_tmp/$mode.elf"
+        if ! "${compiler[@]}" "${cxxflags[@]}" -std=c++17 -mcpu=cortex-a53 \
+             "$probe_tmp/probe.cpp" "${ldflags[@]}" "${link[@]}" -pthread -lm -o "$elf" \
+             >"$probe_tmp/link.log" 2>&1; then
+            echo "RESULT ${mode^^}_LINK_FAILED | $label"
+            sed -n '1,25p' "$probe_tmp/link.log"
+            continue
+        fi
+        if ! header=$("$reader" -hW "$elf") || ! segments=$("$reader" -lW "$elf") || ! dynamic=$("$reader" -dW "$elf"); then
+            echo "RESULT ${mode^^}_ELF_UNVERIFIED | $label"
+            continue
+        fi
+        elf_info "$elf" "$reader"
+        if [[ $header != *ELF64* || $header != *AArch64* ]]; then
+            echo "RESULT ${mode^^}_WRONG_ARCH | $label"
+        elif [[ $mode == static && ( $segments == *INTERP* || $dynamic == *'(NEEDED)'* ) ]]; then
+            echo "RESULT STATIC_HAS_DYNAMIC_DEPS | $label"
+        else
+            echo "RESULT ${mode^^}_OK | $label"
+        fi
+    done
+)
+
+offline_names=(
+    -iname '*glibc*staticdev*' -o -iname '*libc6*staticdev*' -o -iname '*libstdc++*staticdev*' -o -iname '*musl*staticdev*'
+    -o -iname 'libc6-dev*arm64*.deb' -o -iname 'libstdc++*dev*arm64*.deb'
+    -o -iname '*2021.1*.sh' -o -iname '*2021.1*.run' -o -iname 'sdk.sh'
+)
+image_probe() (
+    probe_tmp=$(mktemp -d) || exit 1
+    trap 'rm -rf -- "$probe_tmp"' EXIT
+    cat > "$probe_tmp/probe.cpp" <<'CPP'
+#include <iostream>
+#include <thread>
+int main() {
+    std::thread worker([] { std::cout << "Zynq SDK probe\n"; });
+    worker.join();
+}
+CPP
+    command -v cmake >/dev/null && cmake --version | head -n 1
+    roots=()
+    for dir in /opt /usr /srv /sdk /tools /workspace /work /build /home; do [[ -d $dir ]] && roots+=("$dir"); done
+    find "${roots[@]}" -name .git -prune -o \( -type f -o -type l \) \( \
+        -name 'environment-setup-*' -o -name 'aarch64*linux*g++' -o -name 'libc.a' \
+        -o -name 'libm.a' -o -name 'libstdc++.a' -o -name 'ld-musl-aarch64.so.1' \
+        -o -name 'ld-linux-aarch64.so.1' -o -name 'libstdc++.so.6' -o "${offline_names[@]}" \) -print \
+        >"$probe_tmp/inventory" 2>"$probe_tmp/find-errors"
+    if [[ -s $probe_tmp/find-errors ]]; then echo 'Some directories were unreadable.'; fi
+    echo 'SDK files and package candidates (paths can also refer to host libraries):'
+    sort -u "$probe_tmp/inventory"
+    # Source installed SDK setups only. Ignore Yocto build intermediates and templates.
+    while IFS= read -r setup; do
+        [[ -d $(dirname -- "$setup")/sysroots ]] || continue
+        probe_compiler "$setup" setup
+    done < <(awk -F/ '$NF ~ /^environment-setup-/' "$probe_tmp/inventory" | sort -u)
+    # A standalone driver gets only its own default sysroot, including musl drivers.
+    while IFS= read -r driver; do
+        [[ -x $driver ]] || continue
+        probe_compiler "$driver" direct
+        # Yocto SDKs can also ship a musl compiler without a separate setup script.
+        # Only try distinctly named musl target roots inside that same SDK.
+        if [[ $driver == */sysroots/* && $driver == *-musl-g++ && $("$driver" -dumpmachine 2>/dev/null) == aarch64*-linux-musl* ]]; then
+            for root in "${driver%%/sysroots/*}"/sysroots/*-linux-musl*; do
+                case "${root##*/}" in aarch64*|cortexa53*|cortexa72*|armv8a*) ;; *) continue ;; esac
+                [[ -e $root/usr/include/features.h && ( -e $root/lib/libc.a || -e $root/usr/lib/libc.a ) ]] || continue
+                probe_compiler "$driver" direct "$root"
+            done
+        fi
+    done < <({ awk -F/ '$NF ~ /^aarch64.*linux.*g\+\+$/' "$probe_tmp/inventory"; type -P aarch64-linux-gnu-g++; } | sort -u)
+    return 0
+)
+
+if [[ ${1:-} == --image-probe ]]; then image_probe; exit $?; fi
+
+host_report() {
+    local fw_build=${FW_BUILD:-/srv/data/artifacts/petalinux/current/build}
+    local fw_source=${FW_SOURCE:-/srv/offline-fw/source}
+    local archive elf candidate id image
+    local -a roots=()
+    local -A seen=()
+    printf 'VMware host: %s\nProject directory: %s\n' "$(uname -sm)" "$PWD"
+    printf 'Host cross compiler: '; command -v aarch64-linux-gnu-g++ || echo 'not in PATH'
+    printf 'FW_BUILD=%s\nFW_SOURCE=%s\n' "$fw_build" "$fw_source"
+    for candidate in "$fw_source/include/fw/ipc_header.hpp" "$fw_source/CMakeLists.txt" \
+        "$fw_source/third_party/etl/include/etl/string.h" "$fw_source/third_party/fmt/include/fmt/core.h" \
+        "$fw_source/third_party/pugixml/src/pugixml.hpp" "$fw_build/CMakeCache.txt"; do
+        [[ -r $candidate ]] && echo "found $candidate" || echo "missing $candidate"
+    done
+    if [[ -r $fw_build/CMakeCache.txt ]]; then
+        grep -E '^(CMAKE_(CXX_COMPILER|SYSROOT|TOOLCHAIN_FILE|CXX_FLAGS)|etl_SOURCE_DIR|FMT_SOURCE_DIR|pugixml_SOURCE_DIR):' "$fw_build/CMakeCache.txt"
+    fi
+    for candidate in "$fw_build/CMakeFiles/fw.dir/flags.make" "$fw_build/build.ninja"; do
+        [[ -r $candidate ]] && awk '/(CXX_FLAGS|FLAGS) =/ && /-m(cpu|arch|tune)=/ && !seen[$0]++ {print; if (++n == 3) exit}' "$candidate"
+    done
+    for archive in "$fw_build/libfw.a" "$fw_build/third_party/fmt/libfmt.a" "$fw_build/third_party/pugixml/libpugixml.a"; do
+        if [[ -r $archive ]]; then
+            echo "found $archive"
+            if command -v readelf >/dev/null; then readelf -hW "$archive" | awk '/Class:|Machine:/{if (!seen[$0]++) print}'; fi
+        else echo "missing $archive"; fi
+    done
+    for elf in "$PWD/build/app.elf" "$fw_build/unit_ipc_header"; do
+        if [[ -r $elf ]] && command -v readelf >/dev/null; then echo "$elf"; elf_info "$elf" readelf; fi
+    done
+    for candidate in CMakeLists.txt build/build.ninja build/CMakeFiles/app.dir/link.txt "$fw_build/CMakeCache.txt"; do
+        [[ -r $candidate ]] && grep -nHF -- '-lsstdc++' "$candidate"
+    done
+    echo 'VMware SDK installers, target loaders, and offline packages:'
+    for candidate in /srv /opt /usr/local /var/cache/apt/archives /mnt /media "$HOME"; do
+        [[ -d $candidate ]] && roots+=("$candidate")
+    done
+    find "${roots[@]}" \( -name .git -o -name node_modules -o -name .cache \) -prune -o \
+        \( -type f -o -type l \) \( -name 'environment-setup-*' -o -name 'ld-linux-aarch64.so.1' \
+        -o -name 'ld-musl-aarch64.so.1' -o "${offline_names[@]}" \) -print 2>/dev/null | \
+        sort -u | awk '{print} END {print "VMware search matches:", NR}'
+
+    local -a images=(offline/petalinux-sdk:2026.1 offline/edf-sdk:26.06 offline/petalinux-tools:2026.1
+        offline/petalinux-tools:2026.1-vm offline/edf-tools:26.06 cppworkspace-cpp-dev:latest offline/x86-build:proxmox)
+    if ! docker image ls --format '{{.Repository}}:{{.Tag}}'; then echo 'RESULT HOST_DOCKER_UNAVAILABLE'; return 1; fi
+    for image in "${images[@]}"; do
+        printf '\n=== %s ===\n' "$image"
+        if ! id=$(docker image inspect -f '{{.Id}}' "$image" 2>/dev/null); then echo 'Image missing locally'; continue; fi
+        if [[ -n ${seen[$id]:-} ]]; then echo "Same image as ${seen[$id]}"; continue; fi
+        seen[$id]=$image
+        if ! docker run --rm --pull=never --network none -i --entrypoint /bin/bash "$image" -s -- --image-probe < "$script_path"; then
+            echo "RESULT CONTAINER_PROBE_FAILED | $image"
+        fi
+    done
+}
+
+script_path=$(realpath -- "${BASH_SOURCE[0]}") || exit 1
+report=$(mktemp "$PWD/zynq-sdk-report-XXXXXX.log") || exit 1
+echo "Checking VMware and local images. Log: $report"
+host_report 2>&1 | tee "$report"
+status=( "${PIPESTATUS[@]}" )
+printf '\nLog: %s\n' "$report"
+(( status[0] == 0 && status[1] == 0 ))
