@@ -314,3 +314,229 @@ host_report 2>&1 | tee "$report"
 status=( "${PIPESTATUS[@]}" )
 printf '\nLog: %s\n' "$report"
 (( status[0] == 0 && status[1] == 0 ))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+VMware host: Linux x86_64
+Project directory: /srv/offline-fw/source/zynq_hello
+Host cross compiler: not in PATH
+FW_BUILD=/srv/data/artifacts/petalinux/current/build
+FW_SOURCE=/srv/offline-fw/source
+found /srv/offline-fw/source/include/fw/ipc_header.hpp
+found /srv/offline-fw/source/CMakeLists.txt
+found /srv/offline-fw/source/third_party/etl/include/etl/string.h
+found /srv/offline-fw/source/third_party/fmt/include/fmt/core.h
+found /srv/offline-fw/source/third_party/pugixml/src/pugixml.hpp
+found /srv/data/artifacts/petalinux/current/build/CMakeCache.txt
+CMAKE_CXX_COMPILER:FILEPATH=/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+CMAKE_CXX_FLAGS:STRING=' -O2 -pipe -g -feliminate-unused-debug-types '
+CMAKE_TOOLCHAIN_FILE:UNINITIALIZED=/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/share/cmake/OEToolchainConfig.cmake
+FMT_SOURCE_DIR:STATIC=/source/third_party/fmt
+etl_SOURCE_DIR:STATIC=/source/third_party/etl
+pugixml_SOURCE_DIR:STATIC=/source/third_party/pugixml
+found /srv/data/artifacts/petalinux/current/build/libfw.a
+  Class:                             ELF64
+  Machine:                           AArch64
+found /srv/data/artifacts/petalinux/current/build/third_party/fmt/libfmt.a
+  Class:                             ELF64
+  Machine:                           AArch64
+found /srv/data/artifacts/petalinux/current/build/third_party/pugixml/libpugixml.a
+  Class:                             ELF64
+  Machine:                           AArch64
+/srv/data/artifacts/petalinux/current/build/unit_ipc_header
+/srv/data/artifacts/petalinux/current/build/unit_ipc_header: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=39c86c1f07438bc923363f8acc339b06c6f8fa49, for GNU/Linux 5.15.0, with debug_info, not stripped
+  Class:                             ELF64
+  Type:                              DYN (Position-Independent Executable file)
+
+    Machine:                           AArch64
+  INTERP         0x0002a8 0x00000000000002a8 0x00000000000002a8 0x00001b 0x00001b R   0x1
+      [Requesting program interpreter: /lib/ld-linux-aarch64.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-aarch64.so.1]
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 5.15.0
+Required symbol versions: GLIBC_2.17 GLIBC_2.34
+VMware SDK installers, target loaders, and offline packages:
+/srv/offline-fw/ct202/petalinux-sdk/sdk.sh
+/srv/offline-fw/ct202/petalinux/workspace/mpsoc/components/yocto/environment-setup-cortexa72-cortexa53-amd-linux
+/srv/offline-fw/ct202/petalinux/workspace/mpsoc/images/linux/sdk.sh
+/srv/offline-fw/source/practice/zynq_hello/build/lib/ld-linux-aarch64.so.1
+VMware search matches: 4
+offline/petalinux-tools:2026.1-vm
+offline/petalinux-sdk:2026.1
+offline/petalinux-tools:2026.1
+offline/edf-sdk:26.06
+offline/x86-build:proxmox
+cppworkspace-cpp-dev:latest
+offline/edf-tools:26.06
+
+=== offline/petalinux-sdk:2026.1 ===
+cmake version 3.22.1
+Some directories were unreadable.
+SDK files and package candidates (paths can also refer to host libraries):
+/opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux
+/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/usr/lib/.debug/ld-linux-aarch64.so.1
+/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/usr/lib/ld-linux-aarch64.so.1
+/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/usr/lib/libstdc++.so.6
+/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux-musl/aarch64-amd-linux-musl-g++
+/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/lib/libstdc++.so.6
+/usr/lib/gcc/x86_64-linux-gnu/11/libstdc++.a
+/usr/lib/x86_64-linux-gnu/libc.a
+/usr/lib/x86_64-linux-gnu/libm.a
+/usr/lib/x86_64-linux-gnu/libstdc++.so.6
+Toolchain: /opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux -> aarch64-amd-linux
+  CC=aarch64-amd-linux-gcc  -mcpu=cortex-a72.cortex-a53+crc -mbranch-protection=standard -fstack-protector-strong  -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+  CXX=aarch64-amd-linux-g++  -mcpu=cortex-a72.cortex-a53+crc -mbranch-protection=standard -fstack-protector-strong  -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+  SDKTARGETSYSROOT=/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+  CFLAGS= -O2 -pipe -g -feliminate-unused-debug-types 
+  CXXFLAGS= -O2 -pipe -g -feliminate-unused-debug-types 
+  LDFLAGS=-Wl,-O1 -Wl,--hash-style=gnu -Wl,--as-needed  -Wl,-z,relro,-z,now
+  PATH=/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin:/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/sbin:/opt/amd-sdk/sysroots/x86_64-petalinux-linux/bin:/opt/amd-sdk/sysroots/x86_64-petalinux-linux/sbin:/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/../x86_64-petalinux-linux/bin:/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux:/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux-musl:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+aarch64-amd-linux-g++ (GCC) 13.4.0
+  compiler sysroot: /opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+  libstdc++.a -> unresolved (libstdc++.a)
+  libm.a -> unresolved (libm.a)
+  libc.a -> unresolved (libc.a)
+  libgcc_eh.a -> /opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/lib/aarch64-amd-linux/13.4.0/libgcc_eh.a
+  crt1.o -> /opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/lib/crt1.o
+RESULT STATIC_LINK_FAILED | /opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux
+/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lstdc++: No such file or directory
+/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lm: No such file or directory
+/opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lc: No such file or directory
+collect2: error: ld returned 1 exit status
+/tmp/tmp.tKNtmmXTVw/dynamic.elf: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=39e17f16b9f65d890d6581c030bad8afce807342, for GNU/Linux 5.15.0, with debug_info, not stripped
+  Class:                             ELF64
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           AArch64
+  INTERP         0x0002a8 0x00000000000002a8 0x00000000000002a8 0x00001b 0x00001b R   0x1
+      [Requesting program interpreter: /lib/ld-linux-aarch64.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-aarch64.so.1]
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 5.15.0
+Required symbol versions: CXXABI_1.3 CXXABI_1.3.9 GLIBCXX_3.4 GLIBCXX_3.4.9 GLIBCXX_3.4.11 GLIBCXX_3.4.22 GLIBCXX_3.4.32 GLIBC_2.17 GLIBC_2.34
+RESULT DYNAMIC_OK | /opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux
+
+Toolchain: /opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux-musl/aarch64-amd-linux-musl-g++ -> aarch64-amd-linux
+aarch64-amd-linux-g++ (GCC) 13.4.0
+  compiler sysroot: /not/exist
+  libstdc++.a -> unresolved (libstdc++.a)
+  libm.a -> unresolved (libm.a)
+  libc.a -> unresolved (libc.a)
+  libgcc_eh.a -> unresolved (libgcc_eh.a)
+  crt1.o -> unresolved (crt1.o)
+  RESULT STATIC_LINK_FAILED | /opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux-musl/aarch64-amd-linux-musl-g++
+/tmp/tmp.tKNtmmXTVw/probe.cpp:1:10: fatal error: iostream: No such file or directory
+    1 | #include <iostream>
+      |          ^~~~~~~~~~
+compilation terminated.
+RESULT DYNAMIC_LINK_FAILED | /opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux-musl/aarch64-amd-linux-musl-g++
+/tmp/tmp.tKNtmmXTVw/probe.cpp:1:10: fatal error: iostream: No such file or directory
+    1 | #include <iostream>
+      |          ^~~~~~~~~~
+compilation terminated.
+
+Toolchain: /opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++ -> aarch64-amd-linux
+aarch64-amd-linux-g++ (GCC) 13.4.0
+  compiler sysroot: /not/exist
+  libstdc++.a -> unresolved (libstdc++.a)
+  libm.a -> unresolved (libm.a)
+  libc.a -> unresolved (libc.a)
+  libgcc_eh.a -> unresolved (libgcc_eh.a)
+  crt1.o -> unresolved (crt1.o)
+RESULT STATIC_LINK_FAILED | /opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+/tmp/tmp.tKNtmmXTVw/probe.cpp:1:10: fatal error: iostream: No such file or directory
+    1 | #include <iostream>
+      |          ^~~~~~~~~~
+compilation terminated.
+RESULT DYNAMIC_LINK_FAILED | /opt/amd-sdk/sysroots/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+/tmp/tmp.tKNtmmXTVw/probe.cpp:1:10: fatal error: iostream: No such file or directory
+    1 | #include <iostream>
+      |          ^~~~~~~~~~
+compilation terminated.
+
+=== offline/edf-sdk:26.06 ===
+cmake version 3.22.1
+Some directories were unreadable.
+SDK files and package candidates (paths can also refer to host libraries):
+/opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux
+/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/usr/bin/.debug/aarch64-amd-linux-g++
+/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/usr/lib/.debug/ld-linux-aarch64.so.1
+/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/usr/lib/ld-linux-aarch64.so.1
+/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/usr/lib/libstdc++.so.6
+/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux-musl/aarch64-amd-linux-musl-g++
+/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-g++
+/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/lib/libstdc++.so.6
+/usr/lib/x86_64-linux-gnu/libstdc++.so.6
+
+Toolchain: /opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux -> aarch64-amd-linux
+  CC=aarch64-amd-linux-gcc  -mcpu=cortex-a72.cortex-a53+crc -mbranch-protection=standard -fstack-protector-strong  -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+  CXX=aarch64-amd-linux-g++  -mcpu=cortex-a72.cortex-a53+crc -mbranch-protection=standard -fstack-protector-strong  -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+  SDKTARGETSYSROOT=/opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+  CFLAGS= -O2 -pipe -g -feliminate-unused-debug-types 
+  CXXFLAGS= -O2 -pipe -g -feliminate-unused-debug-types 
+  LDFLAGS=-Wl,-O1 -Wl,--hash-style=gnu -Wl,--as-needed  -Wl,-z,relro,-z,now
+  PATH=/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin:/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/sbin:/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/bin:/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/sbin:/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/../x86_64-amdedfsdk-linux/bin:/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux:/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/aarch64-amd-linux-musl:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+aarch64-amd-linux-g++ (GCC) 13.4.0
+  compiler sysroot: /opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux
+  libstdc++.a -> unresolved (libstdc++.a)
+  libm.a -> unresolved (libm.a)
+  libc.a -> unresolved (libc.a)
+  libgcc_eh.a -> /opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/usr/lib/aarch64-amd-linux/13.4.0/libgcc_eh.a
+  crt1.o -> /opt/amd-sdk/sysroots/cortexa72-cortexa53-amd-linux/usr/lib/crt1.o
+RESULT STATIC_LINK_FAILED | /opt/amd-sdk/environment-setup-cortexa72-cortexa53-amd-linux
+/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lstdc++: No such file or directory
+/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lm: No such file or directory
+/opt/amd-sdk/sysroots/x86_64-amdedfsdk-linux/usr/libexec/aarch64-amd-linux/gcc/aarch64-amd-linux/13.4.0/ld: cannot find -lc: No such file or directory
+collect2: error: ld returned 1 exit status
+/tmp/tmp.gnh3XCboKZ/dynamic.elf: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=86ebe72cd048c3c16e26f1899dae7d0305093cec, for GNU/Linux 5.15.0, with debug_info, not stripped
+  Class:                             ELF64
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           AArch64
+  INTERP         0x0002a8 0x00000000000002a8 0x00000000000002a8 0x00001b 0x00001b R   0x1
+      [Requesting program interpreter: /lib/ld-linux-aarch64.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-aarch64.so.1]
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 5.15.0
+Required symbol versions: CXXABI_1.3 CXXABI_1.3.9 GLIBCXX_3.4 GLIBCXX_3.4.9 GLIBCXX_3.4.11 GLIBCXX_3.4.22 GLIBCXX_3.4.32 GLIBC_2.17 GLIBC_2.34
+  
+
+
